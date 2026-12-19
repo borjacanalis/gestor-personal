@@ -1,4 +1,17 @@
-const key="gp-review-1797716293083",files=["./","1024.png","180.png","192.png","512.png","Carlito-LICENSE","icon.svg","index.html","manifest.json","modelo.xlsx","spa.traineddata.gz","tesseract-core-lstm.wasm.js","worker.min.js","assets/carlito-latin-400-normal-jEGHVXAP.woff","assets/carlito-latin-700-normal-CjG3MLqY.woff","assets/es-DXvGgaCr.js","assets/exceljs.min-D0S3pDpv.js","assets/index-CYDa1qmW.js","assets/index-Iuq_Aqxb.css","assets/pdf-CmI0aL_k.js","assets/pdf.worker.min-CIqJB0yW.mjs","assets/pdf.worker.min-ClC91eqT.js","assets/src-bSl0wpIv.js","assets/templates-B6i6wOS0.js"]
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files)))
-self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gp-review-')&&k!==key).map(k=>caches.delete(k)))))
-self.onfetch=e=>{if(e.request.method==='GET'&&files.some(f=>new URL(f,self.registration.scope).href===e.request.url))e.respondWith(caches.open(key).then(c=>c.match(e.request,{ignoreVary:true})).then(r=>r||fetch(e.request)))}
+const key="gp-review-1797717079510",files=["./","1024.png","180.png","192.png","512.png","Carlito-LICENSE","icon.svg","index.html","manifest.json","modelo.xlsx","spa.traineddata.gz","tesseract-core-lstm.wasm.js","worker.min.js","assets/carlito-latin-400-normal-jEGHVXAP.woff","assets/carlito-latin-700-normal-CjG3MLqY.woff","assets/es-CoLAmrth.js","assets/exceljs.min-R2ynJrsD.js","assets/index-BW5DyDnM.css","assets/index-CC5k1W50.js","assets/pdf-DyT3QYFF.js","assets/pdf.worker.min-BTUyG1EE.js","assets/pdf.worker.min-CIqJB0yW.mjs","assets/src-6es6JcPn.js","assets/templates-D0ipF0gD.js"]
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:"reload"})))).then(()=>self.skipWaiting()))
+self.onactivate=e=>e.waitUntil(self.clients.claim().then(()=>caches.keys()).then(keys=>Promise.all(keys.filter(k=>k.startsWith('gp-review-')&&k!==key).map(k=>caches.delete(k)))))
+self.onfetch=e=>{
+ const req=e.request
+ if(req.method!=="GET")return
+ const url=new URL(req.url)
+ url.search=""
+ if(!files.some(f=>new URL(f,self.registration.scope).href===url.href))return
+ e.respondWith((async()=>{
+ const cache=await caches.open(key)
+ if(req.mode==="navigate"){
+ try{const res=await fetch(req,{cache:"no-cache"});if(res.ok)return res}catch{}
+ }
+ return await cache.match(url.href,{ignoreVary:true})||fetch(req)
+ })())
+}
