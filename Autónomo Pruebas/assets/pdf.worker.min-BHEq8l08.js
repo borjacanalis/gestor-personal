@@ -1,0 +1,1 @@
+import{p as e}from"./index-BOb4qzX7.js";var t;e((()=>{t=new URL(`pdf.worker.min-CIqJB0yW.mjs`,import.meta.url).href}))();export{t as default};
